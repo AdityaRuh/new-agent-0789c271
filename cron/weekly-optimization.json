@@ -1,0 +1,16 @@
+{
+  "name": "weekly-optimization",
+  "enabled": true,
+  "schedule": {
+    "kind": "cron",
+    "expr": "0 15 * * 1",
+    "tz": "UTC"
+  },
+  "sessionTarget": "web",
+  "wakeMode": "resume",
+  "payload": {
+    "kind": "agentTurn",
+    "message": "Weekly drift review for cost, latency, reliability, and scalability improvements.",
+    "timeoutSeconds": 600
+  }
+}

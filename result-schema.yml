@@ -1,0 +1,275 @@
+version: "1.0"
+agent_id: "autosys-architect"
+
+tables:
+  result_design_requests:
+    description: "Durable record of each architecture design request, its status, and context."
+    writable: true
+    write_mode: upsert
+    columns:
+      request_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable request identifier.
+      user_id:
+        type: string
+        required: true
+        description: User or workspace actor identifier.
+      project_name:
+        type: string
+        required: true
+        description: "Human-readable project name."
+      prompt_summary:
+        type: string
+        required: true
+        description: Short summary of the incoming architecture request.
+      constraints:
+        type: string
+        description: Structured constraint payload serialized as JSON.
+      status:
+        type: string
+        required: true
+        description: Request status such as needs_clarification or ready_for_synthesis.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+      updated_at:
+        type: string
+        required: true
+        description: Last update timestamp.
+    conflict_columns:
+      - request_id
+    indexes:
+      - columns: [user_id, status, updated_at]
+        name: idx_result_design_requests_user_status_updated
+  result_architecture_options:
+    description: "Architecture alternatives generated for a request, including baseline and tradeoff options."
+    writable: true
+    write_mode: upsert
+    columns:
+      option_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable architecture option ID.
+      request_id:
+        type: string
+        required: true
+        description: Parent design request ID.
+      title:
+        type: string
+        required: true
+        description: Short option name.
+      summary:
+        type: string
+        required: true
+        description: Architecture summary.
+      assumptions:
+        type: string
+        description: Assumptions serialized as JSON.
+      recommended:
+        type: boolean
+        required: true
+        description: Whether this option is recommended.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - option_id
+    indexes:
+      - columns: [request_id]
+        name: idx_result_architecture_options_request
+  result_tradeoff_matrices:
+    description: Normalized tradeoff comparisons for candidate architectures.
+    writable: true
+    write_mode: upsert
+    columns:
+      tradeoff_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable tradeoff matrix ID.
+      request_id:
+        type: string
+        required: true
+        description: Parent request ID.
+      option_id:
+        type: string
+        required: true
+        description: Compared option ID.
+      cost_score:
+        type: float
+        required: true
+        description: Relative cost score.
+      latency_score:
+        type: float
+        required: true
+        description: Relative latency score.
+      reliability_score:
+        type: float
+        required: true
+        description: Relative reliability score.
+      operational_complexity_score:
+        type: float
+        required: true
+        description: Relative operational complexity score.
+      notes:
+        type: string
+        description: "Reviewer-friendly explanation."
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - tradeoff_id
+    indexes:
+      - columns: [request_id, option_id]
+        name: idx_result_tradeoff_matrices_request_option
+  result_cost_estimates:
+    description: "High-level cloud cost estimates for architecture options."
+    writable: true
+    write_mode: upsert
+    columns:
+      estimate_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable estimate ID.
+      option_id:
+        type: string
+        required: true
+        description: Parent architecture option ID.
+      currency:
+        type: string
+        required: true
+        description: Currency code such as USD.
+      low_monthly:
+        type: float
+        required: true
+        description: Lower monthly cost bound.
+      high_monthly:
+        type: float
+        required: true
+        description: Upper monthly cost bound.
+      drivers:
+        type: string
+        description: Cost drivers serialized as JSON.
+      optimization_notes:
+        type: string
+        description: Practical savings levers.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - estimate_id
+    indexes:
+      - columns: [option_id]
+        name: idx_result_cost_estimates_option
+  result_diagrams:
+    description: Diagram sources and render metadata for reviewable architecture visuals.
+    writable: true
+    write_mode: upsert
+    columns:
+      diagram_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable diagram ID.
+      request_id:
+        type: string
+        required: true
+        description: Parent request ID.
+      option_id:
+        type: string
+        required: true
+        description: Associated architecture option ID.
+      diagram_type:
+        type: string
+        required: true
+        description: Diagram format such as mermaid.
+      source:
+        type: string
+        required: true
+        description: Diagram source text.
+      rendered_url:
+        type: string
+        description: Optional rendered artifact URL.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - diagram_id
+    indexes:
+      - columns: [request_id, option_id]
+        name: idx_result_diagrams_request_option
+  result_query_memory:
+    description: "Memory of prior questions, resolved assumptions, and source references."
+    writable: true
+    write_mode: upsert
+    columns:
+      memory_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable memory record ID.
+      request_id:
+        type: string
+        required: true
+        description: Parent request ID.
+      questions:
+        type: string
+        description: Clarification questions serialized as JSON.
+      resolved_assumptions:
+        type: string
+        description: Resolved assumptions serialized as JSON.
+      source_refs:
+        type: string
+        description: Lightweight source references serialized as JSON.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - memory_id
+    indexes:
+      - columns: [request_id]
+        name: idx_result_query_memory_request
+  result_feedback:
+    description: "Append-only feedback trail for learning and revision loops."
+    writable: true
+    write_mode: insert
+    columns:
+      feedback_id:
+        type: string
+        primary_key: true
+        required: true
+        description: Stable feedback ID.
+      request_id:
+        type: string
+        required: true
+        description: Parent request ID.
+      feedback_type:
+        type: string
+        required: true
+        description: Feedback category.
+      message:
+        type: string
+        required: true
+        description: User or reviewer feedback.
+      status:
+        type: string
+        description: Feedback status or disposition.
+      created_at:
+        type: string
+        required: true
+        description: Creation timestamp.
+    conflict_columns:
+      - feedback_id
+    indexes:
+      - columns: [request_id]
+        name: idx_result_feedback_request

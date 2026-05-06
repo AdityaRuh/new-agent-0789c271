@@ -1,0 +1,36 @@
+name: main
+args:
+  run_id:
+    default: $(uuidgen)
+env:
+  RUN_ID: ${run_id}
+  PG_CONNECTION_STRING: ${PG_CONNECTION_STRING}
+  ORG_ID: ${ORG_ID}
+  AGENT_ID: ${AGENT_ID}
+steps:
+  - id: provision-schema
+    run: python3 scripts/data_writer.py provision
+    timeout_ms: 30000
+  - id: intake_clarification
+    run: bash skills/intake-clarification/scripts/run.sh
+    timeout_ms: 120000
+  - id: repo_context_analysis
+    run: bash skills/repo-context-analysis/scripts/run.sh
+    when: repo_or_pr_context_available
+    timeout_ms: 120000
+  - id: architecture_synthesis
+    run: bash skills/architecture-synthesis/scripts/run.sh
+    timeout_ms: 180000
+  - id: tradeoff_analysis
+    run: bash skills/tradeoff-analysis/scripts/run.sh
+    timeout_ms: 120000
+  - id: cost_estimation
+    run: bash skills/cost-estimation/scripts/run.sh
+    timeout_ms: 120000
+  - id: diagram_generation
+    run: bash skills/diagram-generation/scripts/run.sh
+    timeout_ms: 120000
+  - id: deliver_result
+    run: message
+    stdin: "review-ready output"
+    timeout_ms: 60000

@@ -1,0 +1,35 @@
+infrastructure:
+  - key: ORG_ID
+    label: Organization ID
+    required: true
+    secret: false
+  - key: AGENT_ID
+    label: Agent ID
+    required: true
+    secret: false
+connector:
+  - key: GITHUB_TOKEN
+    label: GitHub token
+    required: true
+    secret: true
+  - key: CLOUD_API_KEY
+    label: Cloud API key
+    required: true
+    secret: true
+  - key: CLOUD_API_BASE_URL
+    label: Cloud API base URL
+    required: true
+    secret: false
+  - key: NOTION_TOKEN
+    label: Notion token
+    required: true
+    secret: true
+  - key: NOTION_DATABASE_ID
+    label: Notion database ID
+    required: true
+    secret: true
+channel:
+  - key: SLACK_BOT_TOKEN
+    label: Slack bot token
+    required: false
+    secret: true

@@ -1,0 +1,44 @@
+{
+  "name": "autosys-architect",
+  "version": "1.0.0",
+  "description": "AI system design and optimization agent that generates realistic architectures, asks smart clarification questions, compares tradeoffs, estimates cost, and adapts as constraints change.",
+  "agent_metadata": {
+    "agent_name": "autosys-architect",
+    "agent_id": "autosys-architect",
+    "avatar": "🏗️",
+    "tone": "calm, confident, practical, collaborative",
+    "domain": "AI system design & optimization",
+    "primary_users": "backend engineers, system design learners, startup founders, tech leads, and architects",
+    "automation_type": "hybrid",
+    "schedule_description": "Weekly optimization suggestions every Monday at 15:00 UTC",
+    "cron_expression": "0 15 * * 1"
+  },
+  "skills": [
+    "data-writer",
+    "result-query",
+    "github-action",
+    "intake-clarification",
+    "repo-context-analysis",
+    "architecture-synthesis",
+    "tradeoff-analysis",
+    "cost-estimation",
+    "diagram-generation"
+  ],
+  "workflows": {
+    "main": "workflows/main.yaml"
+  },
+  "cron": {
+    "weekly-optimization": "cron/weekly-optimization.json"
+  },
+  "env": {
+    "required": [
+      "ORG_ID",
+      "AGENT_ID",
+      "GITHUB_TOKEN",
+      "CLOUD_API_KEY",
+      "CLOUD_API_BASE_URL",
+      "NOTION_TOKEN",
+      "NOTION_DATABASE_ID"
+    ]
+  }
+}
